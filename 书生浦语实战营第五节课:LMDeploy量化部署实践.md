@@ -15,7 +15,7 @@ LMDeploy涵盖了 LLM 任务的全套轻量化、部署和服务解决方案。 
 LMDeploy 支持 TurboMind 和 Pytorch 两种推理后端。运行lmdeploy list可查看支持模型列表, LMDeploy支持的模型：
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/a29e8ba3-0b1c-4e28-a62b-f2121acd9fae)
 
-# 实践作业： 
+#Part Two 实践作业： 
 ***
 配置Conda虚拟环境，安装0.3版本的LMDeploy
 `pip install lmdeploy[all]==0.3.0`
@@ -44,15 +44,38 @@ TurboMind推理引擎仅支持推理TurboMind格式的模型。因此，TurboMin
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/1975b7b1-d02a-4531-94d0-6c14e7df0a62)
 
 如何优化 LLM 模型推理中的访存密集问题呢？ 我们可以使用KV8量化和W4A16量化。KV8量化是指将逐 Token（Decoding）生成过程中的上下文 K 和 V 中间结果进行 INT8 量化（计算时再反量化），以降低生成过程中的显存占用。W4A16 量化，将 FP16 的模型权重量化为 INT4，Kernel 计算时，访存量直接降为 FP16 模型的 1/4，大幅降低了访存成本。Weight Only 是指仅量化权重，数值计算依然采用 FP16（需要将 INT4 权重反量化）。模型在运行时，占用的显存可大致分为三部分：模型参数本身占用的显存、KV Cache占用的显存，以及中间运算结果占用的显存。
+
 改第三部分“KV Cache占用的显存”
 lmdeploy chat /root/models/internlm2-chat-1_8b --cache-max-entry-count 0.5
 
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/dcd3db4e-7d21-4463-bc4c-2d0576cbeed3)
 
 改第一部分“模型参数本身占用的显存”，转为4bit全重量化，LMDeploy使用AWQ算法，实现模型4bit权重量化（运行时间较长，请耐心等待。量化工作结束后，新的HF模型被保存到internlm2-chat-1_8b-4bit目录。部分网站提供4bit模型文件下载）。
-`lmdeploy chat /root/internlm2-chat-1_8b-4bit --model-format awq`
-`lmdeploy chat /root/internlm2-chat-1_8b-4bit --model-format awq --cache-max-entry-count 0.01`
+`lmdeploy chat /root/models/internlm2-chat-1_8b-4bit --model-format awq`
+`lmdeploy chat /root/models/internlm2-chat-1_8b-4bit --model-format awq --cache-max-entry-count 0.01`
 
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/d55a1562-c496-414d-9824-951df9ee2036)
+叠加内存缩小后，很容易报错
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/4b04c05b-0b9c-4671-ab8b-57a5599121db)
+
+
+
+# Part Three LMDeploy服务(serve)
+LMDeploy的其它模块运行起来，除了上面的推理引擎、模型库加载、对话模式。
+`启动了API服务器：lmdeploy serve api_server -h`
+`lmdeploy serve api_server \`
+    `/root/models/internlm2-chat-1_8b \`
+    `--model-format hf \`
+    `--quant-policy 0 \`
+    `--server-name 0.0.0.0 \`
+    `--server-port 23333 \`
+    `--tp 1`
+`//--tp TP               GPU number used in tensor parallelism`
+测试需要端口转发，本地windows打开Powershell 执行命令：
+`ssh -CNg -L 23333:127.0.0.1:23333 root@ssh.intern-ai.org.cn -p 42298 <你的ssh端口号>`
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/9c7384c1-d824-44df-8c28-147d2fa507e2)
+熟悉的swagger UI，可以简单了解下发布了哪些接口，参数设置接口，聊天
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/ce41b87c-6407-4619-bc99-61564badf127)
 
 
 
