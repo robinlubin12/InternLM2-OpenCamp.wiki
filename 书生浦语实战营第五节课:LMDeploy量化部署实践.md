@@ -88,16 +88,22 @@ LMDeploy的其它模块运行起来，除了上面的推理引擎、模型库加
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/fad45f66-ad6b-4a71-b6ef-6fb794809a6f)
 
 切换使用Python代码调用推理引擎/模型库
+
 `from lmdeploy import pipeline //引入lmdeploy的pipeline模块 \`
 
+
 `pipe = pipeline('/root/internlm2-chat-1_8b') //从目录“./internlm2-chat-1_8b”加载HF模型 \`
+
 `response = pipe(['Hi, pls intro yourself', '上海是'])`
+
  `//运行pipeline，这里采用了批处理的方式，用一个列表包含两个输入，lmdeploy同时推理两个输入，产生两个输出结果，结果返回给response \`
+
 `print(response) //输出response`
 
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/b459e4e2-26e9-4096-9803-bec5d9154fdb)
 
 通过python代码，设置推理引擎参数，向TurboMind后端传递参数
+
 from lmdeploy import pipeline, **TurbomindEngineConfig**
 
 `# 调低 k/v cache内存占比调整为总显存的 20%`
