@@ -77,5 +77,80 @@ LMDeploy的其它模块运行起来，除了上面的推理引擎、模型库加
 熟悉的swagger UI，可以简单了解下发布了哪些接口，参数设置接口，聊天
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/ce41b87c-6407-4619-bc99-61564badf127)
 
+启动另外一个Treminal窗口，运行Gradio，一个web交互聊天UI前端
+`lmdeploy serve gradio http://localhost:23333 \`
+    `--server-name 0.0.0.0 \`
+    `--server-port 6006`
+转发端口命令更改下：
+`ssh -CNg -L 6066:127.0.0.1:6066 root@ssh.intern-ai.org.cn -p 42298`
+体验下，这个基模能力(gradio 很难关闭，找到进程ID，kill -9 ID)
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/fad45f66-ad6b-4a71-b6ef-6fb794809a6f)
+
+切换使用Python代码调用推理引擎/模型库
+`from lmdeploy import pipeline //引入lmdeploy的pipeline模块 \`
+
+`pipe = pipeline('/root/internlm2-chat-1_8b') //从目录“./internlm2-chat-1_8b”加载HF模型 \`
+`response = pipe(['Hi, pls intro yourself', '上海是'])`
+ `//运行pipeline，这里采用了批处理的方式，用一个列表包含两个输入，lmdeploy同时推理两个输入，产生两个输出结果，结果返回给response \`
+`print(response) //输出response`
+
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/b459e4e2-26e9-4096-9803-bec5d9154fdb)
+
+通过python代码，设置推理引擎参数，向TurboMind后端传递参数
+from lmdeploy import pipeline, **TurbomindEngineConfig**
+
+`# 调低 k/v cache内存占比调整为总显存的 20%`
+`backend_config = TurbomindEngineConfig(cache_max_entry_count=0.2)`
+
+`pipe = pipeline('/root/internlm2-chat-1_8b',`
+                `backend_config=backend_config)`
+`response = pipe(['Hi, pls intro yourself', '上海是'])`
+`print(response)`
+输出内容有差异，英文短了一些，中文反而长了些
+
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/bd9e5e6a-1db7-46dd-bcf0-53e72a2f9cb9)
+
+由上述代码联想，model_config里的参数，大部分是可以python动态设置的，试一下max_batch_size =64 啊
+2024-04-09 19:14:20,778 - lmdeploy - WARNING - model_config:
+
+`[llama]`
+`model_name = internlm2`
+`tensor_para_size = 1`
+`head_num = 16`
+`kv_head_num = 8`
+`vocab_size = 92544`
+`num_layer = 24`
+`inter_size = 8192`
+`norm_eps = 1e-05`
+`attn_bias = 0`
+`start_id = 1`
+`end_id = 2`
+`session_len = 32776`
+`weight_type = int4`
+`rotary_embedding = 128`
+`rope_theta = 1000000.0`
+`size_per_head = 128`
+`group_size = 128`
+`max_batch_size = 128`
+`max_context_token_num = 1`
+`step_length = 1`
+`cache_max_entry_count = 0.01`
+`cache_block_seq_len = 64`
+`cache_chunk_size = -1`
+`num_tokens_per_iter = 0`
+`max_prefill_iters = 1`
+`extra_tokens_per_iter = 0`
+`use_context_fmha = 1`
+`quant_policy = 0`
+`max_position_embeddings = 32768`
+`rope_scaling_factor = 0.0`
+`use_dynamic_ntk = 0`
+`use_logn_attn = 0`
+
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/c78f23a5-3353-4a39-9631-f99e34310ce4)
+
+不理解原理，max_batch_size =64的时候，没有对应英文输出Response了......
+
+
 
 
