@@ -1,3 +1,4 @@
+# Part one:概述
 大模型部署面临的硬件部署要求是阻挡普通人本地化实践的重大障碍，看完下图，首先是FPO浮点型计算能力（GPU配置）、其次是内存需求动辄10Gb的缓存。32个tokens 可能多组合不了一个完整的中文语句。实际情况中输出Tokens的量是无法预估的。
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/df81974d-951c-4938-ae44-9fe1ecb2ed70)
 不能找到满足条件的硬件环境，就改变自身，把模型进行处理，例如裁剪、蒸馏、量化（浮点运算转整数、其它离散形式、QLORA、纠正一个认识，量化本质是改变访存比，计算还是浮点，存储是整数）
@@ -13,7 +14,8 @@ LMDeploy涵盖了 LLM 任务的全套轻量化、部署和服务解决方案。 
 对比下：vLLM是伯克利大学LMSYS组织开源的大语言模型高速推理框架，旨在极大地提升实时场景下的语言模型服务的吞吐与内存使用效率。vLLM是一个快速且易于使用的库，用于 LLM 推理和服务
 LMDeploy 支持 TurboMind 和 Pytorch 两种推理后端。运行lmdeploy list可查看支持模型列表, LMDeploy支持的模型：
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/a29e8ba3-0b1c-4e28-a62b-f2121acd9fae)
-实践作业：
+
+# 实践作业： 
 ***
 配置Conda虚拟环境，安装0.3版本的LMDeploy
 `pip install lmdeploy[all]==0.3.0`
@@ -34,8 +36,22 @@ TurboMind推理引擎仅支持推理TurboMind格式的模型。因此，TurboMin
 
 
 
-运行transformer时候错误，检查pip list 发现“transformers                  4.38.2”
+运行transformer时候错误，检查pip list 发现 “transformers 4.38.2”,是因为当时的LMdeploy还没有安装完，安装LMdeploy过程会安装transformers的。
+
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/7e066513-94e0-48eb-991c-f85e67ecac0e)
+
+
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/1975b7b1-d02a-4531-94d0-6c14e7df0a62)
+
+如何优化 LLM 模型推理中的访存密集问题呢？ 我们可以使用KV8量化和W4A16量化。KV8量化是指将逐 Token（Decoding）生成过程中的上下文 K 和 V 中间结果进行 INT8 量化（计算时再反量化），以降低生成过程中的显存占用。W4A16 量化，将 FP16 的模型权重量化为 INT4，Kernel 计算时，访存量直接降为 FP16 模型的 1/4，大幅降低了访存成本。Weight Only 是指仅量化权重，数值计算依然采用 FP16（需要将 INT4 权重反量化）。模型在运行时，占用的显存可大致分为三部分：模型参数本身占用的显存、KV Cache占用的显存，以及中间运算结果占用的显存。
+改第三部分“KV Cache占用的显存”
+lmdeploy chat /root/models/internlm2-chat-1_8b --cache-max-entry-count 0.5
+
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/dcd3db4e-7d21-4463-bc4c-2d0576cbeed3)
+
+改第一部分“模型参数本身占用的显存”，转为4bit全重量化，LMDeploy使用AWQ算法，实现模型4bit权重量化（运行时间较长，请耐心等待。量化工作结束后，新的HF模型被保存到internlm2-chat-1_8b-4bit目录。部分网站提供4bit模型文件下载）。
+`lmdeploy chat /root/internlm2-chat-1_8b-4bit --model-format awq`
+`lmdeploy chat /root/internlm2-chat-1_8b-4bit --model-format awq --cache-max-entry-count 0.01`
 
 
 
