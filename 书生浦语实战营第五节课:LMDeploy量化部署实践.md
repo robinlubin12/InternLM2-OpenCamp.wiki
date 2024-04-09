@@ -13,9 +13,10 @@ LMDeploy涵盖了 LLM 任务的全套轻量化、部署和服务解决方案。 
 * persistent batch 推理：进一步优化模型执行效率。
 对比下：vLLM是伯克利大学LMSYS组织开源的大语言模型高速推理框架，旨在极大地提升实时场景下的语言模型服务的吞吐与内存使用效率。vLLM是一个快速且易于使用的库，用于 LLM 推理和服务
 LMDeploy 支持 TurboMind 和 Pytorch 两种推理后端。运行lmdeploy list可查看支持模型列表, LMDeploy支持的模型：
+
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/a29e8ba3-0b1c-4e28-a62b-f2121acd9fae)
 
-#Part Two 实践作业： 
+# Part Two 实践作业： 
 ***
 配置Conda虚拟环境，安装0.3版本的LMDeploy
 `pip install lmdeploy[all]==0.3.0`
