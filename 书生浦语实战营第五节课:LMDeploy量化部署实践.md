@@ -1,0 +1,42 @@
+大模型部署面临的硬件部署要求是阻挡普通人本地化实践的重大障碍，看完下图，首先是FPO浮点型计算能力（GPU配置）、其次是内存需求动辄10Gb的缓存。32个tokens 可能多组合不了一个完整的中文语句。实际情况中输出Tokens的量是无法预估的。
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/df81974d-951c-4938-ae44-9fe1ecb2ed70)
+不能找到满足条件的硬件环境，就改变自身，把模型进行处理，例如裁剪、蒸馏、量化（浮点运算转整数、其它离散形式、QLORA、纠正一个认识，量化本质是改变访存比，计算还是浮点，存储是整数）
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/e0c9547b-96ad-4832-9da2-16b6554f11de)
+**LMDeploy介绍**
+ 
+LMDeploy涵盖了 LLM 任务的全套轻量化、部署和服务解决方案。 这个强大的工具箱提供以下核心功能 
+
+* 高效推理引擎 TurboMind：基于 [FasterTransformer](https://link.zhihu.com/?target=https%3A//github.com/NVIDIA/FasterTransformer)，我们实现了高效推理引擎 TurboMind，支持 InternLM、LLaMA、vicuna等模型在 NVIDIA GPU 上的推理。
+* 交互推理方式：通过缓存多轮对话过程中 attention 的 k/v，记住对话历史，从而避免重复处理历史会话。
+* 多 GPU 部署和量化：提供了全面的模型部署和量化支持，已在不同规模上完成验证。
+* persistent batch 推理：进一步优化模型执行效率。
+对比下：vLLM是伯克利大学LMSYS组织开源的大语言模型高速推理框架，旨在极大地提升实时场景下的语言模型服务的吞吐与内存使用效率。vLLM是一个快速且易于使用的库，用于 LLM 推理和服务
+LMDeploy 支持 TurboMind 和 Pytorch 两种推理后端。运行lmdeploy list可查看支持模型列表, LMDeploy支持的模型：
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/a29e8ba3-0b1c-4e28-a62b-f2121acd9fae)
+实践作业：
+***
+配置Conda虚拟环境，安装0.3版本的LMDeploy
+`pip install lmdeploy[all]==0.3.0`
+**推理引擎+模型文件（TurboMind模型、HF模型） ----达到LLM的运行效果**
+托管在HuggingFace社区的模型通常采用HuggingFace格式存储，简写为HF格式。
+
+但是HuggingFace社区的服务器在国外，国内访问不太方便。国内可以使用阿里巴巴的[MindScope](https://www.modelscope.cn/home)社区，或者上海AI Lab搭建的[OpenXLab](https://openxlab.org.cn/home)社区，上面托管的模型也通常采用HF格式。
+TurboMind是LMDeploy团队开发的一款关于LLM推理的高效推理引擎，它的主要功能包括：LLaMa 结构模型的支持，continuous batch 推理模式和可扩展的 KV 缓存管理器。
+
+TurboMind推理引擎仅支持推理TurboMind格式的模型。因此，TurboMind在推理HF格式的模型时，会首先自动将HF格式模型转换为TurboMind格式的模型。该过程在新版本的LMDeploy中是自动进行的，无需用户操作。实验过程中会体验Transformer库运行HF模型，Transformer库是Huggingface社区推出的用于运行HF模型的官方库
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/2697ae0c-1c19-4366-8755-5c6f7f779cf9)
+
+~~运行模型，chat，可以看到模型文件格式转换
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/2f7fea32-568e-46e4-b6ae-b8b10fe8f244)
+
+问答效果截图
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/2ba54f0c-2fbf-4dc6-9d29-7ef4febb9143)
+
+
+
+运行transformer时候错误，检查pip list 发现“transformers                  4.38.2”
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/7e066513-94e0-48eb-991c-f85e67ecac0e)
+
+
+
+
