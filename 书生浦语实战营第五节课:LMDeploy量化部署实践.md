@@ -107,11 +107,15 @@ LMDeploy的其它模块运行起来，除了上面的推理引擎、模型库加
 from lmdeploy import pipeline, **TurbomindEngineConfig**
 
 `# 调低 k/v cache内存占比调整为总显存的 20%`
+
 `backend_config = TurbomindEngineConfig(cache_max_entry_count=0.2)`
+
 
 `pipe = pipeline('/root/internlm2-chat-1_8b',`
                 `backend_config=backend_config)`
+
 `response = pipe(['Hi, pls intro yourself', '上海是'])`
+
 `print(response)`
 输出内容有差异，英文短了一些，中文反而长了些
 
@@ -119,6 +123,7 @@ from lmdeploy import pipeline, **TurbomindEngineConfig**
 
 由上述代码联想，model_config里的参数，大部分是可以python动态设置的，试一下max_batch_size =64 啊
 2024-04-09 19:14:20,778 - lmdeploy - WARNING - model_config:
+
 
 `[llama]`
 `model_name = internlm2`
@@ -159,5 +164,5 @@ from lmdeploy import pipeline, **TurbomindEngineConfig**
 不理解原理，max_batch_size =64的时候，没有对应英文输出Response了......
 
 
-
+关于LMDeploy与Transformer库的推理速度差异，实际就是TurbMind和transformer推理引擎的能力差异。
 
