@@ -132,16 +132,16 @@ XTuner 提供多个开箱即用的配置文件，用户可以通过下列命令�
 `xtuner train /root/ft/config/internlm2_1_8b_qlora_alpaca_e3_copy.py --work-dir /root/ft/train`
 
 
-执行报错~~(由于我们的数据集不再是原本的 aplaca 数据集，因此我们也要进入 PART 3 的部分对相关的内容进行修改。包括说我们数据集输入的不是一个文件夹而是一个单纯的 json 文件以及我们的数据集格式要求改为我们最通用的 OpenAI 数据集格式。)
+执行报错~~(由于我们的数据集不再是原本的 aplaca 数据集，因此我们也要进入 PART 3 的部分对相关的内容进行修改。包括说我们数据集输入的不是一个文件夹而是一个单纯的 json 文件以及我们的数据集格式要求改为我们最通用的 OpenAI 数据集格式。也可以设置为文件夹)
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/b4c3b949-7f63-478c-9dd8-a9e23b2d3fa7)
 
-调整后运行：
+调整后运行（显存使用并不大，对于 7B 参数量的LLM，微调所需的最小显存仅为 8GB ）：
 
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/ef54d34d-0b0e-4ae7-afcd-f2cae16d2d01)
 
 * 使用 deepspeed 来加速训练
 * 模型续训指南
-过程截图：
+**过程截图：**
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/7618132f-59f0-4a8c-a303-d2965ac717e8)
 
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/ac9101e3-0d69-48c7-8fd6-9a4d9c90f451)
@@ -168,9 +168,94 @@ LoRA 模型文件  |  Adapter
 </body>
 </html>
 
+pth_to_hf模型文件格式转化
+`xtuner convert pth_to_hf /root/ft/train/internlm2_1_8b_qlora_alpaca_e3_copy.py /root/ft/train/iter_768.pth /root/ft/huggingface --fp32 --max-shard-size 2GB`
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/bf737039-c5a8-44e1-9b55-1b5be8252c00)
+
+在 XTuner 中也是提供了一键整合的指令，但是在使用前我们需要准备好三个地址，包括原模型的地址、训练好的 adapter 层的地址（转为 Huggingface 格式后保存的部分）以及最终保存的地址。
+创建一个名为 final_model 的文件夹存储整合后的模型文件
+
+mkdir -p /root/ft/final_model
+
+解决一下线程冲突的 Bug export MKL_SERVICE_FORCE_INTEL=1
+进行模型整合`xtuner convert merge  ${NAME_OR_PATH_TO_LLM} ${NAME_OR_PATH_TO_ADAPTER} ${SAVE_PATH} `
+xtuner convert merge /root/ft/model /root/ft/huggingface /root/ft/final_model
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/c154808c-c71e-40e9-8c88-3d2aff4cfdeb)
+
+还可能会遇到sentencepiece  库未安装报错: pip3 install sentencepiece 
+
+合并挺快速的，检查最终合并后模型目录：
+
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/2b407028-f87b-449a-9050-0e7c05c3ac4d)
+
+对话测试
+
+在 XTuner 中也直接的提供了一套基于 transformers 的对话代码，让我们可以直接在终端与 Huggingface 格式的模型进行对话操作。我们只需要准备我们刚刚转换好的模型路径并选择对应的提示词模版（prompt-template）即可进行对话。假如 prompt-template 选择有误，很有可能导致模型无法正确的进行回复。
+与模型进行对话
+`xtuner chat /root/ft/final_model --prompt-template internlm2_chat`
+
+可能遇到pip3 install pytz
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/14308dc3-d418-470a-8571-8f626c380804)
+
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/2734761f-5f1c-46ac-9772-ab253ad09f65)
+
+对比一下两个模型的输出、对于特备训练的token，输出已经过度拟合，知识库可以从OpenXLab上获取更多！
+
 
 
 # Ending
+ XTuner 的数据格式,目标格式：(.jsonL)
+`[{`
+    `"conversation":[`
+        `{`
+            `"system": "xxx",`
+            `"input": "xxx",`
+            `"output": "xxx"`
+        `}`
+    `]`
+`},`
+
+`{`
+    `"conversation":[`
+        `{`
+            `"system": "xxx",`
+            `"input": "xxx",`
+            `"output": "xxx"`
+        `}`
+    `]`
+`}]`
+
+xtuner commands: (See more by using -h for specific command!)
+
+        1. List all predefined configs:
+            xtuner list-cfg
+        2. Copy a predefined config to a given path:
+            xtuner copy-cfg $CONFIG $SAVE_FILE
+        3-1. Fine-tune LLMs by a single GPU:
+            xtuner train $CONFIG
+        3-2. Fine-tune LLMs by multiple GPUs:
+            NPROC_PER_NODE=$NGPUS NNODES=$NNODES NODE_RANK=$NODE_RANK PORT=$PORT ADDR=$ADDR xtuner dist_train $CONFIG $GPUS
+        4-1. Convert the pth model to HuggingFace's model:
+            xtuner convert pth_to_hf $CONFIG $PATH_TO_PTH_MODEL $SAVE_PATH_TO_HF_MODEL
+        4-2. Merge the HuggingFace's adapter to the pretrained base model:
+            xtuner convert merge $LLM $ADAPTER $SAVE_PATH
+            xtuner convert merge $CLIP $ADAPTER $SAVE_PATH --is-clip
+        4-3. Split HuggingFace's LLM to the smallest sharded one:
+            xtuner convert split $LLM $SAVE_PATH
+        5-1. Chat with LLMs with HuggingFace's model and adapter:
+            xtuner chat $LLM --adapter $ADAPTER --prompt-template $PROMPT_TEMPLATE --system-template $SYSTEM_TEMPLATE
+        5-2. Chat with VLMs with HuggingFace's model and LLaVA:
+            xtuner chat $LLM --llava $LLAVA --visual-encoder $VISUAL_ENCODER --image $IMAGE --prompt-template $PROMPT_TEMPLATE --system-template $SYSTEM_TEMPLATE
+        6-1. Preproce
+ss arxiv dataset:
+            xtuner preprocess arxiv $SRC_FILE $DST_FILE --start-date $START_DATE --categories $CATEGORIES
+        6-2. Preprocess refcoco dataset:
+            xtuner preprocess refcoco --ann-path $RefCOCO_ANN_PATH --image-path $COCO_IMAGE_PATH --save-path $SAVE_PATH
+        7-1. Log processed dataset:
+            xtuner log-dataset $CONFIG
+        7-2. Verify the correctness of the config file for the custom dataset:
+            xtuner check-custom-dataset $CONFIG
+
 【XTuner 微调个人小助手认知】的文档，来微调你人生中的第一个大模型吧～
 
 微调小助手课程文档：https://github.com/InternLM/Tutorial/blob/camp2/xtuner/personal_assistant_document.md
