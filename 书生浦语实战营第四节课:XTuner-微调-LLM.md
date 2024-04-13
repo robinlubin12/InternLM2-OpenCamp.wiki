@@ -25,6 +25,7 @@ LoRA 的思想很简单，即在原始 Pretrained Weights 旁边增加一个旁�
 开启一个30%的机器，准备conda虚拟环境
 如果你是在 InternStudio 平台，则从本地 clone 一个已有 pytorch 的环境：
 pytorch    2.0.1   py3.10_cuda11.7_cudnn8.5.0_0
+
 `studio-conda xtuner0.1.17`
 `激活环境`
 `conda activate xtuner0.1.17`
@@ -32,6 +33,7 @@ pytorch    2.0.1   py3.10_cuda11.7_cudnn8.5.0_0
 
 `mkdir -p /root/xtuner0117 && cd /root/xtuner0117`
 `git clone -b v0.1.17  https://github.com/InternLM/xtuner`
+
 `# 无法访问github的用户请从 gitee 拉取:`
 `# git clone -b v0.1.15 https://gitee.com/Internlm/xtuner`
 `cd /root/xtuner0117/xtuner`
@@ -257,8 +259,7 @@ xtuner commands: (See more by using -h for specific command!)
             xtuner chat $LLM --adapter $ADAPTER --prompt-template $PROMPT_TEMPLATE --system-template $SYSTEM_TEMPLATE
         5-2. Chat with VLMs with HuggingFace's model and LLaVA:
             xtuner chat $LLM --llava $LLAVA --visual-encoder $VISUAL_ENCODER --image $IMAGE --prompt-template $PROMPT_TEMPLATE --system-template $SYSTEM_TEMPLATE
-        6-1. Preproce
-ss arxiv dataset:
+        6-1. Preprocess arxiv dataset:
             xtuner preprocess arxiv $SRC_FILE $DST_FILE --start-date $START_DATE --categories $CATEGORIES
         6-2. Preprocess refcoco dataset:
             xtuner preprocess refcoco --ann-path $RefCOCO_ANN_PATH --image-path $COCO_IMAGE_PATH --save-path $SAVE_PATH
