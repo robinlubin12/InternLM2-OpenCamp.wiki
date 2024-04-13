@@ -29,6 +29,7 @@ pytorch    2.0.1   py3.10_cuda11.7_cudnn8.5.0_0
 `激活环境`
 `conda activate xtuner0.1.17`
 `cd ~`
+
 `mkdir -p /root/xtuner0117 && cd /root/xtuner0117`
 `git clone -b v0.1.17  https://github.com/InternLM/xtuner`
 `# 无法访问github的用户请从 gitee 拉取:`
@@ -55,7 +56,7 @@ pytorch    2.0.1   py3.10_cuda11.7_cudnn8.5.0_0
 `import json`
 
 `# 设置用户的名字`
-`name = '不要姜葱蒜大佬'`
+`name = '多模态多多金'`
 `# 设置需要重复添加的数据次数`
 `n =  10000`
 
@@ -195,6 +196,7 @@ xtuner convert merge /root/ft/model /root/ft/huggingface /root/ft/final_model
 `xtuner chat /root/ft/final_model --prompt-template internlm2_chat`
 
 可能遇到pip3 install pytz
+
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/14308dc3-d418-470a-8571-8f626c380804)
 
 ![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/2734761f-5f1c-46ac-9772-ab253ad09f65)
@@ -204,7 +206,7 @@ xtuner convert merge /root/ft/model /root/ft/huggingface /root/ft/final_model
 
 
 # Ending
- XTuner 的数据格式,目标格式：(.jsonL)
+固定知识， XTuner 的数据格式,目标格式：(.jsonL)
 `[{`
     `"conversation":[`
         `{`
@@ -224,6 +226,15 @@ xtuner convert merge /root/ft/model /root/ft/huggingface /root/ft/final_model
         `}`
     `]`
 `}]`
+
+动态知识，MSAgent 数据集：
+MSAgent 数据集每条样本包含一个对话列表（conversations），其里面包含了 system、user、assistant 三种字段。其中：
+
+* system: 表示给模型前置的人设输入，其中有告诉模型如何调用插件以及生成请求
+
+* user: 表示用户的输入 prompt，分为两种，通用生成的prompt和调用插件需求的 prompt
+
+* assistant: 为模型的回复。其中会包括插件调用代码和执行代码，调用代码是要 LLM 生成的，而执行代码是调用服务来生成结果的
 
 xtuner commands: (See more by using -h for specific command!)
 
