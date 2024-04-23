@@ -36,4 +36,10 @@ export MKL_THREADING_LAYER=GNU
 
 # 基础作业
 使用 OpenCompass 评测 internlm2-chat-1_8b 模型在 C-Eval 数据集上的性能. 
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/9a35a221-0243-44fd-8afb-1656ede7ec0c)
 
+![image](https://github.com/robinlubin12/InternLM2-OpenCamp/assets/158536886/914ec958-b6e9-4d6f-9d2b-f5db0384aff3)
+
+
+
+提交指南：https://mp.weixin.qq.com/s/_s0a9nYRye0bmqVdwXRVCg
